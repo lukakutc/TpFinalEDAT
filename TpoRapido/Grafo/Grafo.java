@@ -44,7 +44,6 @@ public class Grafo {
         return insertarArcoAux(elemOrigen, elemDestino, etiqueta);
     }
 
-
     private boolean insertarArcoAux(Object elemOrigen, Object elemDestino, int etiqueta) {
         boolean exito = false;
         NodoVertice auxOrigen = null;
@@ -52,6 +51,7 @@ public class Grafo {
         NodoVertice aux = this.inicio;
 
         while (!(auxDestino != null && auxOrigen != null) && aux != null) {
+            // busco nodo destino y nodo origen en un mismo recorrido
             if (aux.getElemento().equals(elemOrigen)) {
                 auxOrigen = aux;
             }
@@ -85,11 +85,13 @@ public class Grafo {
     }
 
     private NodoAdy ubicarEnlace(Object origen, Object destino) {
+
         NodoVertice nodoOrigen = ubicarVertice(origen);
+        NodoAdy aux;
         if (nodoOrigen == null) {
-            return null; // No existe el vértice origen, por tanto no hay arco.
+            aux = null; // No existe el vértice origen, por tanto no hay arco.
         }
-        NodoAdy aux = nodoOrigen.getPrimerAdy();
+        aux = nodoOrigen.getPrimerAdy();
         boolean encontrado = false;
         while (aux != null && !encontrado) {
             if (aux.getVertice().getElemento().equals(destino)) {
@@ -101,13 +103,67 @@ public class Grafo {
         return aux;
     }
 
+    // para elimiinar arco no necesitamos tener la etiqueta.
+    // ya que solo puede haber un arco desde un nodo hacia otro
+    public boolean eliminarArco(Object elemOrigen, Object elemDestino) {
+    return eliminarArcoAux(elemOrigen, elemDestino);
+}
 
-
-
+private boolean eliminarArcoAux(Object elemOrigen, Object elemDestino) {
+    boolean exito = false;
     
+    // Buscar los nodos vértice usando tu método existente
+    NodoVertice nodoOrigen = ubicarVertice(elemOrigen);
+    NodoVertice nodoDestino = ubicarVertice(elemDestino);
+    
+    if (nodoOrigen != null && nodoDestino != null) {
+        // Eliminar arco en ambas direcciones
+        boolean eliminadoOrigen = eliminarArcoDeLista(nodoOrigen, elemDestino);
+        boolean eliminadoDestino = eliminarArcoDeLista(nodoDestino, elemOrigen);
+        
+        exito = eliminadoOrigen && eliminadoDestino;
+    }
+    
+    return exito;
+}
+
+/**
+ * Método auxiliar para eliminar un arco de la lista de adyacencia de un vértice
+ */
+private boolean eliminarArcoDeLista(NodoVertice vertice, Object elemDestino) {
+    if (vertice == null || vertice.getPrimerAdy() == null) {
+        return false;
+    }
+    
+    NodoAdy actual = vertice.getPrimerAdy();
+    NodoAdy anterior = null;
+    boolean encontrado = false;
+    
+    // Caso especial: el primer elemento es el que hay que eliminar
+    if (actual.getVertice().getElemento().equals(elemDestino)) {
+        vertice.setPrimerAdy(actual.getSiguienteAdy());
+        return true;
+    }
+    
+    // Buscar en el resto de la lista
+    anterior = actual;
+    actual = actual.getSiguienteAdy();
+    
+    while (actual != null && !encontrado) {
+        if (actual.getVertice().getElemento().equals(elemDestino)) {
+            // Encontrado: saltar este nodo
+            anterior.setSiguienteAdy(actual.getSiguienteAdy());
+            encontrado = true;
+        } else {
+            anterior = actual;
+            actual = actual.getSiguienteAdy();
+        }
+    }
+    
+    return encontrado;
+}
     public String toString() {
-        String cad = "" + toStringAux();
-        return cad;
+        return toStringAux();
     }
 
     private String toStringAux() {
@@ -126,7 +182,5 @@ public class Grafo {
         }
         return cad;
     }
-
-
 
 }
