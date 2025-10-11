@@ -1,0 +1,17 @@
+Como funciona un grafo.
+
+Son nodos que se conectan entre sí mediante aristas.
+
+Implementación:
+Cada grafo tiene lista de nodos.
+Cada nodo, tiene nodos adyacentes (conectados mediante arista).
+
+la estructura Grafo guarda la lista (dinamica, sin implementar lista) de nodos del grafo.
+Cada Nodo, tiene una lista de nodos adyacentes, lo cual quiere decir que hay un arco desde mi nodo hacia el otro nodo
+y desde el otro nodo hacia mi nodo. (si es grafo bidireccional)
+
+Esto quiere decir que tenemos dos tipos de Nodos.
+Los nodos vertices que son cada vertica del grafo y los nodos adyacentes, que guardan referencia a los otros nodos.
+
+Entonces, cada Grafo, tiene una lista de Vertices, y cada Vertice tiene una lista de Nodos Adyacentes,
+que guarda una referencia al Nodo Vertice, y una referencia al siguiente nodo adyacente.

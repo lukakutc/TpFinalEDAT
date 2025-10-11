@@ -12,10 +12,17 @@ public class NodoVertice {
     private NodoVertice siguienteVertice; //el siguiente vertice de la lista de vertices del grafo
     private NodoAdy primerAdy; //primer adyacente de la lista enlazada de adyacentes al vertice
 
+    //constructor solo con elemento
     public NodoVertice(Object elemento){
         this.elemento = elemento;
         this.siguienteVertice = null;
         this.primerAdy = null;
+    }
+    //constructor con elemento, siguiente vertice y primer adyacente.
+    public NodoVertice(Object elemento, NodoVertice sig, NodoAdy primerAdy){
+        this.elemento = elemento;
+        this.siguienteVertice = sig;
+        this.primerAdy = primerAdy;
     }
 
     public Object getElemento() {
@@ -27,6 +34,7 @@ public class NodoVertice {
     }
 
     public NodoVertice getSiguienteVertice() {
+        //SIGUIENTE VERTICE DE LA LISTA DE VERTICES DEL GRAFO.
         return siguienteVertice;
     }
 
@@ -35,6 +43,8 @@ public class NodoVertice {
     }
 
     public NodoAdy getPrimerAdy() {
+        //PRIMER ADYACENTE DE LA LISTA DE ADYACENTES DEL VERTICE.
+        //primer elemento de la lista de adyacentes del vertice
         return primerAdy;
     }
 

@@ -7,95 +7,126 @@ public class Grafo {
         this.inicio = null;
     }
 
-    // insertar el vertice en el grafo. Lo inserta al final de la lista de vertices.
-    // no admite vertices repetidos
+    // metodos
     public boolean insertarVertice(Object elemento) {
-        boolean exito = true;
-        if (inicio == null) {
-            // Si grafo vacio inserto como inicio
-            inicio = new NodoVertice(elemento);
-        } else {
-            // sino recorro para insertar al final, verificando que no se repita el
-            // elemento.
-            NodoVertice aux = this.inicio;
-            boolean encontrado = false;
-            boolean insertado = false;
-            while (!encontrado && !insertado && aux != null) {
-                if (aux.getElemento().equals(elemento)) {
-                    // si se encuentra el elemento no se puede insertar.
-                    encontrado = true;
-                    exito = false;
-                } else {
-                    // si no se encuentra sigo recorriendo hasta el final. hay dos opciones, inserto
-                    // al final o al principio uego de verificar.
-                    // opto por insertar al final
-                    // la catedra lo verifica de principio a fin con un metodo auxiliar y despues lo
-                    // inserta al inicio.
-                    if (aux.getSiguienteVertice() == null) {
-                        // si el siguiente vertice es null, lo insertamos como siguiente vertice del
-                        // nodo actual
-                        aux.setSiguienteVertice(new NodoVertice(elemento));
-                        insertado = true;
-                    } else {
-                        aux = aux.getSiguienteVertice();
-                    }
-                }
-            }
+        // si no existe el vertice con mismo elemento, entonces lo creo.
+        boolean exito = false;
+        NodoVertice aux = ubicarVertice(elemento);
+        if (aux == null) {
+            this.inicio = new NodoVertice(elemento, this.inicio, null);
+            // engancho nuevo nodo al inicio.
+            // seteo como nuevo inicio el nuevo nodo.
+            exito = true;
         }
         return exito;
     }
 
-    public boolean eliminarVertice(Object elemento) {
-        //
-        boolean exito = false;
-        if (this.inicio != null) {
-            // si el grafo es no vacio, busco el vertice
-            NodoVertice aux = this.inicio;
-            boolean encontrado = false;
-            while (aux != null & !encontrado) {
-                if (aux.getElemento().equals(elemento)) {
-                    // encontre el elemento, procedo a eliminar
-                    encontrado = true;
-                    eliminarArcos(aux); // este elemento elimina los arcos desde el nodo hacia los demas y desde los
-                                        // demas hacia el.
-                } else {
-                    // sino lo encontre, avanzo en la lista.
-                    aux = aux.getSiguienteVertice();
-                }
-            }
-        }
-
-        return exito;
-    }
-
-    private void eliminarArcos(NodoVertice nodo) {
-
-        NodoAdy aux = nodo.getPrimerAdy();
-        while (aux != null) {
-            //recorro cada nodo hasta que sea vacio
-
-            aux = aux.getSiguienteAdy();
-        }
-
-    }
-
-    public boolean eliminarArco(Object origen, Object destino){
-        boolean exito = false;
+    private NodoVertice ubicarVertice(Object elemento) {
+        // busca el vertice con el elemento, y lo devuelve si lo encuentra.
+        NodoVertice aux = this.inicio;
+        NodoVertice res = null;
         boolean encontrado = false;
-        NodoAdy aux = origen.getPrimerAdy();
-        //recorro la lista de adyacencia hasta encontrar el elemento, si lo encuentro eliminio
-        while(aux!=null && !encontrado){
-            if(aux.getVertice)
+        while (aux != null && !encontrado) {
+            if (aux.getElemento().equals(elemento)) {
+                encontrado = true;
+                res = aux;
+            } else {
+                aux = aux.getSiguienteVertice();
+            }
+        }
+        return res;
+    }
+
+    // Recordar que estamos hablando de un grafo etiquetado donde
+    // La etiqueta es? los kilometros entre estacion y estacion
+    public boolean insertarArco(Object elemOrigen, Object elemDestino, int etiqueta) {
+        // inserta un arco entre dos vertices ya existentes.
+        return insertarArcoAux(elemOrigen, elemDestino, etiqueta);
+    }
+
+
+    private boolean insertarArcoAux(Object elemOrigen, Object elemDestino, int etiqueta) {
+        boolean exito = false;
+        NodoVertice auxOrigen = null;
+        NodoVertice auxDestino = null;
+        NodoVertice aux = this.inicio;
+
+        while (!(auxDestino != null && auxOrigen != null) && aux != null) {
+            if (aux.getElemento().equals(elemOrigen)) {
+                auxOrigen = aux;
+            }
+            if (aux.getElemento().equals(elemDestino)) {
+                auxDestino = aux;
+            }
+            aux = aux.getSiguienteVertice();
+        }
+        if (auxOrigen != null && auxDestino != null) {
+            // Verificamos si no queremos insertar un arco repetido buscando en el origen el
+            // destino como adyacante
+            if (ubicarEnlace(elemOrigen, elemDestino) == null) {
+                NodoAdy auxAdy = auxOrigen.getPrimerAdy();
+                // creo nuevo adyacente con destino destino, y etiqueta etiqueta.
+                auxOrigen.setPrimerAdy(new NodoAdy(auxDestino, etiqueta));
+                // lo enlazo a la lista denodos anterior.
+                auxOrigen.getPrimerAdy().setSiguienteAdy(auxAdy);
+
+                auxAdy = auxDestino.getPrimerAdy();
+                // creo nuevo nodo adyacente con destino al origen.
+                auxDestino.setPrimerAdy(new NodoAdy(auxOrigen, etiqueta));
+                // lo pongo como el primer adyacente.
+                auxDestino.getPrimerAdy().setSiguienteAdy(auxAdy);
+                exito = true;
+
+            } else {
+                exito = false;
+            }
         }
         return exito;
     }
-    //aca hay un tema de que pasar por parametro si el nodo, el origen, o que mieeeeeerda pasar.
-    //ahora revisamos pero el concepto es excelente. hoy terminas grafos.
-    //vas bien.
-    /*1.buscar vertice a eliminar
-    2. recorrer la lista de nodos adyacentes, Y PARA TODO NODO llamar al metodo eliminarArco, con el nodo vertice contenido en
-    nodo adyacente como origen, y el nodo a eliminar con destino.
-    luego llamar al mismo metodo eliminarArco con el nodo adyacente como destsino y el nodo a eliminar como origen
-     
-     */
+
+    private NodoAdy ubicarEnlace(Object origen, Object destino) {
+        NodoVertice nodoOrigen = ubicarVertice(origen);
+        if (nodoOrigen == null) {
+            return null; // No existe el vértice origen, por tanto no hay arco.
+        }
+        NodoAdy aux = nodoOrigen.getPrimerAdy();
+        boolean encontrado = false;
+        while (aux != null && !encontrado) {
+            if (aux.getVertice().getElemento().equals(destino)) {
+                encontrado = true;
+            } else {
+                aux = aux.getSiguienteAdy();
+            }
+        }
+        return aux;
+    }
+
+
+
+
+    
+    public String toString() {
+        String cad = "" + toStringAux();
+        return cad;
+    }
+
+    private String toStringAux() {
+        NodoVertice aux = inicio;
+        String cad = "";
+        while (aux != null) {
+            // Por cada vertice del grafo, escribo sus arcos hacia otros vertices.
+            cad += "Nodo vertice: " + aux.getElemento() + ". Enlaces a: ";
+            NodoAdy auxAdy = aux.getPrimerAdy();
+            while (auxAdy != null) {
+                cad += auxAdy.getVertice().getElemento() + " tag: " + auxAdy.getEtiqueta() + " ";
+                auxAdy = auxAdy.getSiguienteAdy();
+            }
+            cad += "\n";
+            aux = aux.getSiguienteVertice();
+        }
+        return cad;
+    }
+
+
+
 }
