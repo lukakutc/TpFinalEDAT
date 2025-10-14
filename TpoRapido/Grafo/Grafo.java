@@ -106,72 +106,59 @@ public class Grafo {
     // para elimiinar arco no necesitamos tener la etiqueta.
     // ya que solo puede haber un arco desde un nodo hacia otro
     public boolean eliminarArco(Object elemOrigen, Object elemDestino) {
-        // analizalo. primero buscamos el nodo origen. una vez
-        boolean exito = false;
-        NodoVertice nodoOrigen = ubicarVertice(elemOrigen);
-        NodoVertice nodoDestino = null;
-        // si existe el nodo origen
-        if (nodoOrigen != null) {
-            NodoAdy auxOrigen = nodoOrigen.getPrimerAdy();
-            // Si la lista de adyacentes no esta vacia
-            if (auxOrigen != null) {
-                // me fijo si el nodoDestino es el primer elemento de la lista
-                if (auxOrigen.getVertice().getElemento().equals(elemDestino)) {
-                    // si el primer nodo adyacente es el destino
-                    // guardo el vertice.
-                    nodoDestino = auxOrigen.getVertice();
-
-                    auxOrigen = auxOrigen.getSiguienteAdy(); // elimino de destino a origen
-                    exito = true;
-                } else {
-                    // sino es en la primera posicion
-                    boolean encontrado = false;
-                    while (auxOrigen.getSiguienteAdy() != null && !encontrado) {
-                        // cuando encuentro al nodo adyacente anterior, lo engancho con el siguiente de
-                        // buscado
-                        // elimino de origen a destino
-                        if (auxOrigen.getSiguienteAdy().getVertice().getElemento().equals(elemOrigen)) {
-                            // guardo el nodo destino
-                            nodoDestino = auxOrigen.getSiguienteAdy().getVertice();
-                            // elimino de la lista de adyacentes de origen
-                            auxOrigen.setSiguienteAdy(auxOrigen.getSiguienteAdy().getSiguienteAdy());
-                            exito = true;
-                            encontrado = true;
-                        } else {
-                            auxOrigen = auxOrigen.getSiguienteAdy();
-                        }
-                        // termino de eliminar de origen a destino.
+    boolean exito = false;
+    NodoVertice nodoOrigen = ubicarVertice(elemOrigen);
+    NodoVertice nodoDestino = null;
+    if (nodoOrigen != null) {
+        NodoAdy auxOrigen = nodoOrigen.getPrimerAdy();
+        if (auxOrigen != null) {
+            if (auxOrigen.getVertice().getElemento().equals(elemDestino)) {
+                nodoDestino = auxOrigen.getVertice();
+                nodoOrigen.setPrimerAdy(auxOrigen.getSiguienteAdy());
+                exito = true;
+            } else {
+                boolean encontrado = false;
+                while (auxOrigen.getSiguienteAdy() != null && !encontrado) {
+                    if (auxOrigen.getSiguienteAdy().getVertice().getElemento().equals(elemDestino)) {
+                        encontrado = true;
+                        nodoDestino = auxOrigen.getSiguienteAdy().getVertice();
+                        auxOrigen.setSiguienteAdy(auxOrigen.getSiguienteAdy().getSiguienteAdy());
+                        exito = true;
+                    } else {
+                        auxOrigen = auxOrigen.getSiguienteAdy();
                     }
                 }
+            }
+        }
 
-                // si ya elimine de origen a destino ahora elimino de destino a origen
-                if (nodoDestino != null) {
-                    NodoAdy auxDestino = nodoDestino.getPrimerAdy();
-                    // si la lista de adyacentes no esta vacia
-                    if (auxDestino != null) {
-                        // si el elemento origen esta en el primer adyacente
-                        if (auxDestino.getVertice().getElemento().equals(elemOrigen)) {
-                            auxDestino.setSiguienteAdy(auxDestino.getSiguienteAdy().getSiguienteAdy());
-                        } else { // si el elemento origen esta en el resto de la lista de adyacentes.
-                            boolean encontrado = false;
-                            while (auxDestino.getSiguienteAdy() != null && !encontrado) {
-                                if (auxDestino.getSiguienteAdy().getVertice().getElemento().equals(elemOrigen)) {
-                                    // si encontramos el nodo conectamos el anterior con el siguiente al elemOrigen
-                                    // DEBEMOS encontrarlo porque es un grafo bidireccional
-                                    auxDestino.setSiguienteAdy(auxDestino.getSiguienteAdy().getSiguienteAdy());
-                                    ;
-                                    encontrado = true;
-                                } else {
-                                    auxDestino = auxDestino.getSiguienteAdy();
-                                }
+        // Si se eliminó de origen, ahora eliminamos de destino a origen
+        if (exito) {
+            // Ahora exito será true solo si también se elimina de destino a origen
+            exito = false;
+            if (nodoDestino != null) {
+                NodoAdy auxDestino = nodoDestino.getPrimerAdy();
+                if (auxDestino != null) {
+                    if (auxDestino.getVertice().getElemento().equals(elemOrigen)) {
+                        nodoDestino.setPrimerAdy(auxDestino.getSiguienteAdy());
+                        exito = true;
+                    } else {
+                        boolean encontrado = false;
+                        while (auxDestino.getSiguienteAdy() != null && !encontrado) {
+                            if (auxDestino.getSiguienteAdy().getVertice().getElemento().equals(elemOrigen)) {
+                                encontrado = true;
+                                auxDestino.setSiguienteAdy(auxDestino.getSiguienteAdy().getSiguienteAdy());
+                                exito = true;
+                            } else {
+                                auxDestino = auxDestino.getSiguienteAdy();
                             }
                         }
                     }
                 }
             }
         }
-        return exito;
     }
+    return exito;
+}
 
 
 
