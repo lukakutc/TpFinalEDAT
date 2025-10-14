@@ -15,3 +15,7 @@ Los nodos vertices que son cada vertica del grafo y los nodos adyacentes, que gu
 
 Entonces, cada Grafo, tiene una lista de Vertices, y cada Vertice tiene una lista de Nodos Adyacentes,
 que guarda una referencia al Nodo Vertice, y una referencia al siguiente nodo adyacente.
+
+TO DO LIST: 
+insertar arco realizado
+eliminar arco

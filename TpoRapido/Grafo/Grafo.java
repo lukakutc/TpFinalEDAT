@@ -106,62 +106,77 @@ public class Grafo {
     // para elimiinar arco no necesitamos tener la etiqueta.
     // ya que solo puede haber un arco desde un nodo hacia otro
     public boolean eliminarArco(Object elemOrigen, Object elemDestino) {
-    return eliminarArcoAux(elemOrigen, elemDestino);
-}
+        // analizalo. primero buscamos el nodo origen. una vez
+        boolean exito = false;
+        NodoVertice nodoOrigen = ubicarVertice(elemOrigen);
+        NodoVertice nodoDestino = null;
+        // si existe el nodo origen
+        if (nodoOrigen != null) {
+            NodoAdy auxOrigen = nodoOrigen.getPrimerAdy();
+            // Si la lista de adyacentes no esta vacia
+            if (auxOrigen != null) {
+                // me fijo si el nodoDestino es el primer elemento de la lista
+                if (auxOrigen.getVertice().getElemento().equals(elemDestino)) {
+                    // si el primer nodo adyacente es el destino
+                    // guardo el vertice.
+                    nodoDestino = auxOrigen.getVertice();
 
-private boolean eliminarArcoAux(Object elemOrigen, Object elemDestino) {
-    boolean exito = false;
-    
-    // Buscar los nodos vértice usando tu método existente
-    NodoVertice nodoOrigen = ubicarVertice(elemOrigen);
-    NodoVertice nodoDestino = ubicarVertice(elemDestino);
-    
-    if (nodoOrigen != null && nodoDestino != null) {
-        // Eliminar arco en ambas direcciones
-        boolean eliminadoOrigen = eliminarArcoDeLista(nodoOrigen, elemDestino);
-        boolean eliminadoDestino = eliminarArcoDeLista(nodoDestino, elemOrigen);
-        
-        exito = eliminadoOrigen && eliminadoDestino;
-    }
-    
-    return exito;
-}
+                    auxOrigen = auxOrigen.getSiguienteAdy(); // elimino de destino a origen
+                    exito = true;
+                } else {
+                    // sino es en la primera posicion
+                    boolean encontrado = false;
+                    while (auxOrigen.getSiguienteAdy() != null && !encontrado) {
+                        // cuando encuentro al nodo adyacente anterior, lo engancho con el siguiente de
+                        // buscado
+                        // elimino de origen a destino
+                        if (auxOrigen.getSiguienteAdy().getVertice().getElemento().equals(elemOrigen)) {
+                            // guardo el nodo destino
+                            nodoDestino = auxOrigen.getSiguienteAdy().getVertice();
+                            // elimino de la lista de adyacentes de origen
+                            auxOrigen.setSiguienteAdy(auxOrigen.getSiguienteAdy().getSiguienteAdy());
+                            exito = true;
+                            encontrado = true;
+                        } else {
+                            auxOrigen = auxOrigen.getSiguienteAdy();
+                        }
+                        // termino de eliminar de origen a destino.
+                    }
+                }
 
-/**
- * Método auxiliar para eliminar un arco de la lista de adyacencia de un vértice
- */
-private boolean eliminarArcoDeLista(NodoVertice vertice, Object elemDestino) {
-    if (vertice == null || vertice.getPrimerAdy() == null) {
-        return false;
-    }
-    
-    NodoAdy actual = vertice.getPrimerAdy();
-    NodoAdy anterior = null;
-    boolean encontrado = false;
-    
-    // Caso especial: el primer elemento es el que hay que eliminar
-    if (actual.getVertice().getElemento().equals(elemDestino)) {
-        vertice.setPrimerAdy(actual.getSiguienteAdy());
-        return true;
-    }
-    
-    // Buscar en el resto de la lista
-    anterior = actual;
-    actual = actual.getSiguienteAdy();
-    
-    while (actual != null && !encontrado) {
-        if (actual.getVertice().getElemento().equals(elemDestino)) {
-            // Encontrado: saltar este nodo
-            anterior.setSiguienteAdy(actual.getSiguienteAdy());
-            encontrado = true;
-        } else {
-            anterior = actual;
-            actual = actual.getSiguienteAdy();
+                // si ya elimine de origen a destino ahora elimino de destino a origen
+                if (nodoDestino != null) {
+                    NodoAdy auxDestino = nodoDestino.getPrimerAdy();
+                    // si la lista de adyacentes no esta vacia
+                    if (auxDestino != null) {
+                        // si el elemento origen esta en el primer adyacente
+                        if (auxDestino.getVertice().getElemento().equals(elemOrigen)) {
+                            auxDestino.setSiguienteAdy(auxDestino.getSiguienteAdy().getSiguienteAdy());
+                        } else { // si el elemento origen esta en el resto de la lista de adyacentes.
+                            boolean encontrado = false;
+                            while (auxDestino.getSiguienteAdy() != null && !encontrado) {
+                                if (auxDestino.getSiguienteAdy().getVertice().getElemento().equals(elemOrigen)) {
+                                    // si encontramos el nodo conectamos el anterior con el siguiente al elemOrigen
+                                    // DEBEMOS encontrarlo porque es un grafo bidireccional
+                                    auxDestino.setSiguienteAdy(auxDestino.getSiguienteAdy().getSiguienteAdy());
+                                    ;
+                                    encontrado = true;
+                                } else {
+                                    auxDestino = auxDestino.getSiguienteAdy();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
+        return exito;
     }
-    
-    return encontrado;
-}
+
+
+
+    // hacelo vos porque no se entiende nada.
+
     public String toString() {
         return toStringAux();
     }
@@ -174,7 +189,7 @@ private boolean eliminarArcoDeLista(NodoVertice vertice, Object elemDestino) {
             cad += "Nodo vertice: " + aux.getElemento() + ". Enlaces a: ";
             NodoAdy auxAdy = aux.getPrimerAdy();
             while (auxAdy != null) {
-                cad += auxAdy.getVertice().getElemento() + " tag: " + auxAdy.getEtiqueta() + " ";
+                cad += auxAdy.getVertice().getElemento() + " tag: " + auxAdy.getEtiqueta() + " - ";
                 auxAdy = auxAdy.getSiguienteAdy();
             }
             cad += "\n";
